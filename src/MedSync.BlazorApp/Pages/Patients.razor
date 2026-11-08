@@ -1,0 +1,131 @@
+@page "/patients"
+@inject ApiService Api
+@inject TokenProvider TokenProvider
+@inject NavigationManager Nav
+
+<PageTitle>Patients</PageTitle>
+<h3>Patients</h3>
+
+@if (!TokenProvider.IsAuthenticated)
+{
+    <p>Redirecting...</p>
+}
+else
+{
+    @if (TokenProvider.IsAdmin)
+    {
+        <button class="btn btn-primary mb-3" @onclick="ToggleForm">
+            @(_showForm ? "Cancel" : "+ Add Patient")
+        </button>
+    }
+
+    @if (_showForm)
+    {
+        <div class="card mb-4 p-3">
+            <h5>New Patient</h5>
+            @if (_formError != null) { <div class="alert alert-danger">@_formError</div> }
+            <div class="row g-2">
+                <div class="col-md-3"><input class="form-control" placeholder="First name" @bind="_firstName" /></div>
+                <div class="col-md-3"><input class="form-control" placeholder="Last name" @bind="_lastName" /></div>
+                <div class="col-md-3"><input class="form-control" placeholder="Email" @bind="_email" /></div>
+                <div class="col-md-2"><input class="form-control" placeholder="Phone" @bind="_phone" /></div>
+                <div class="col-md-2">
+                    <label class="form-label small">Date of birth</label>
+                    <input type="date" class="form-control"
+                           value="@_dob"
+                           @onchange="e => _dob = e.Value?.ToString() ?? string.Empty" />
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button class="btn btn-success w-100" @onclick="CreateAsync" disabled="@_saving">
+                        @(_saving ? "Saving..." : "Save")
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (_patients is null)
+    {
+        <p>Loading...</p>
+    }
+    else if (_patients.Count == 0)
+    {
+        <p class="text-muted">No patients yet.</p>
+    }
+    else
+    {
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Name</th><th>Email</th><th>Phone</th><th>Date of Birth</th>
+                    @if (TokenProvider.IsAdmin) { <th></th> }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in _patients)
+                {
+                    <tr>
+                        <td>@p.FirstName @p.LastName</td>
+                        <td>@p.Email</td>
+                        <td>@p.Phone</td>
+                        <td>@(p.DateOfBirth.HasValue ? p.DateOfBirth.Value.ToString("yyyy-MM-dd") : "—")</td>
+                        @if (TokenProvider.IsAdmin)
+                        {
+                            <td>
+                                <button class="btn btn-sm btn-outline-danger"
+                                        @onclick="() => DeleteAsync(p.Id)">Delete</button>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}
+
+@code {
+    private List<PatientResponse>? _patients;
+    private bool _showForm;
+    private bool _saving;
+    private string? _formError;
+
+    private string _firstName = "", _lastName = "", _email = "", _phone = "", _dob = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!TokenProvider.IsAuthenticated) { Nav.NavigateTo("/login"); return; }
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync() =>
+        _patients = await Api.GetPatientsAsync();
+
+    private void ToggleForm() { _showForm = !_showForm; _formError = null; }
+
+    private async Task CreateAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_firstName) || string.IsNullOrWhiteSpace(_lastName))
+        { _formError = "First and last name are required."; return; }
+
+        DateOnly? dob = null;
+        if (!string.IsNullOrWhiteSpace(_dob) && DateOnly.TryParse(_dob, out var d))
+            dob = d;
+
+        _saving = true; _formError = null;
+        try
+        {
+            await Api.CreatePatientAsync(new(_firstName, _lastName, _email, _phone, dob));
+            _firstName = _lastName = _email = _phone = _dob = "";
+            _showForm = false;
+            await LoadAsync();
+        }
+        catch (Exception ex) { _formError = ex.Message; }
+        finally { _saving = false; }
+    }
+
+    private async Task DeleteAsync(Guid id)
+    {
+        try { await Api.DeletePatientAsync(id); await LoadAsync(); }
+        catch (Exception ex) { _formError = ex.Message; }
+    }
+}

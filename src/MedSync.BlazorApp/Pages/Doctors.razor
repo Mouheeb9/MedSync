@@ -1,0 +1,121 @@
+@page "/doctors"
+@inject ApiService Api
+@inject TokenProvider TokenProvider
+@inject NavigationManager Nav
+
+<PageTitle>Doctors</PageTitle>
+<h3>Doctors</h3>
+
+@if (!TokenProvider.IsAuthenticated)
+{
+    <p>Redirecting...</p>
+}
+else
+{
+    @if (TokenProvider.IsAdmin)
+    {
+        <button class="btn btn-primary mb-3" @onclick="ToggleForm">
+            @(_showForm ? "Cancel" : "+ Add Doctor")
+        </button>
+    }
+
+    @if (_showForm)
+    {
+        <div class="card mb-4 p-3">
+            <h5>New Doctor</h5>
+            @if (_formError != null) { <div class="alert alert-danger">@_formError</div> }
+            <div class="row g-2">
+                <div class="col-md-3"><input class="form-control" placeholder="First name" @bind="_firstName" /></div>
+                <div class="col-md-3"><input class="form-control" placeholder="Last name" @bind="_lastName" /></div>
+                <div class="col-md-3"><input class="form-control" placeholder="Specialization" @bind="_specialization" /></div>
+                <div class="col-md-3"><input class="form-control" placeholder="Email" @bind="_email" /></div>
+                <div class="col-md-3"><input class="form-control" placeholder="Phone" @bind="_phone" /></div>
+                <div class="col-md-2">
+                    <button class="btn btn-success w-100" @onclick="CreateAsync" disabled="@_saving">
+                        @(_saving ? "Saving..." : "Save")
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (_doctors is null)
+    {
+        <p>Loading...</p>
+    }
+    else if (_doctors.Count == 0)
+    {
+        <p class="text-muted">No doctors yet.</p>
+    }
+    else
+    {
+        <table class="table table-hover">
+            <thead><tr><th>Name</th><th>Specialization</th><th>Email</th><th>Phone</th>@if(TokenProvider.IsAdmin){<th></th>}</tr></thead>
+            <tbody>
+                @foreach (var d in _doctors)
+                {
+                    <tr>
+                        <td>@d.FirstName @d.LastName</td>
+                        <td>@d.Specialization</td>
+                        <td>@d.Email</td>
+                        <td>@d.Phone</td>
+                        @if (TokenProvider.IsAdmin)
+                        {
+                            <td>
+                                <button class="btn btn-sm btn-outline-danger"
+                                        @onclick="() => DeleteAsync(d.Id)">Delete</button>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}
+
+@code {
+    private List<MedSync.Contracts.Doctors.DoctorResponse>? _doctors;
+    private bool _showForm;
+    private bool _saving;
+    private string? _formError;
+
+    private string _firstName = "", _lastName = "", _specialization = "", _email = "", _phone = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!TokenProvider.IsAuthenticated) { Nav.NavigateTo("/login"); return; }
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync() =>
+        _doctors = await Api.GetDoctorsAsync();
+
+    private void ToggleForm()
+    {
+        _showForm = !_showForm;
+        _formError = null;
+    }
+
+    private async Task CreateAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_firstName) || string.IsNullOrWhiteSpace(_lastName))
+        { _formError = "First and last name are required."; return; }
+
+        _saving = true; _formError = null;
+        try
+        {
+            await Api.CreateDoctorAsync(new(_firstName, _lastName, _specialization, _email, _phone));
+            _firstName = _lastName = _specialization = _email = _phone = "";
+            _showForm = false;
+            await LoadAsync();
+        }
+        catch (Exception ex) { _formError = ex.Message; }
+        finally { _saving = false; }
+    }
+
+    private async Task DeleteAsync(Guid id)
+    {
+        try { await Api.DeleteDoctorAsync(id); await LoadAsync(); }
+        catch (Exception ex) { _formError = ex.Message; }
+    }
+}

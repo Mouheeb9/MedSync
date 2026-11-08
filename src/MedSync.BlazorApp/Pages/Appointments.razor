@@ -1,0 +1,188 @@
+@page "/appointments"
+@inject ApiService Api
+@inject TokenProvider TokenProvider
+@inject NavigationManager Nav
+
+<PageTitle>Appointments</PageTitle>
+<h3>Appointments</h3>
+
+@if (!TokenProvider.IsAuthenticated)
+{
+    <p>Redirecting...</p>
+}
+else
+{
+    <button class="btn btn-primary mb-3" @onclick="ToggleForm">
+        @(_showForm ? "Cancel" : "+ Book Appointment")
+    </button>
+
+    @if (_showForm)
+    {
+        <div class="card mb-4 p-3">
+            <h5>Book Appointment</h5>
+            @if (_formError != null) { <div class="alert alert-danger">@_formError</div> }
+            <div class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small">Patient</label>
+                    <select class="form-select" @bind="_patientId">
+                        <option value="">— select patient —</option>
+                        @foreach (var p in _patients)
+                        {
+                            <option value="@p.Id">@p.FirstName @p.LastName</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small">Doctor</label>
+                    <select class="form-select" @bind="_bookDoctorId" @bind:after="LoadSlotsForBookingAsync">
+                        <option value="">— select doctor —</option>
+                        @foreach (var d in _doctors)
+                        {
+                            <option value="@d.Id">@d.FirstName @d.LastName (@d.Specialization)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small">Available Slot</label>
+                    <select class="form-select" @bind="_slotId" disabled="@(_availableSlots.Count == 0)">
+                        <option value="">— select slot —</option>
+                        @foreach (var s in _availableSlots)
+                        {
+                            <option value="@s.Id">@s.StartTime.ToLocalTime().ToString("g") → @s.EndTime.ToLocalTime().ToString("t")</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-success w-100" @onclick="BookAsync" disabled="@_saving">
+                        @(_saving ? "Booking..." : "Book")
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (_appointments is null)
+    {
+        <p>Loading...</p>
+    }
+    else if (_appointments.Count == 0)
+    {
+        <p class="text-muted">No appointments yet.</p>
+    }
+    else
+    {
+        <table class="table table-hover">
+            <thead>
+                <tr><th>Patient</th><th>Doctor</th><th>Status</th><th>Booked At</th><th>Slot ID</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var a in _appointments)
+                {
+                    <tr>
+                        <td>@PatientName(a.PatientId)</td>
+                        <td>@DoctorName(a.DoctorId)</td>
+                        <td>
+                            <span class="badge @StatusBadge(a.Status)">@a.Status</span>
+                        </td>
+                        <td>@a.BookedAt.ToLocalTime().ToString("g")</td>
+                        <td class="text-muted small">@a.SlotId.ToString()[..8]</td>
+                        <td>
+                            @if (a.Status != "Cancelled" && a.Status != "Done" && a.Status != "NoShow")
+                            {
+                                <button class="btn btn-sm btn-outline-warning"
+                                        @onclick="() => CancelAsync(a.Id)">Cancel</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}
+
+@code {
+    private List<MedSync.Contracts.Appointments.AppointmentResponse>? _appointments;
+    private List<MedSync.Contracts.Doctors.DoctorResponse> _doctors = [];
+    private List<MedSync.Contracts.Patients.PatientResponse> _patients = [];
+    private List<MedSync.Contracts.Slots.SlotResponse> _availableSlots = [];
+
+    private bool _showForm;
+    private bool _saving;
+    private string? _formError;
+    private string _patientId = "", _bookDoctorId = "", _slotId = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!TokenProvider.IsAuthenticated) { Nav.NavigateTo("/login"); return; }
+        await Task.WhenAll(
+            LoadAppointmentsAsync(),
+            LoadReferenceDataAsync());
+    }
+
+    private async Task LoadAppointmentsAsync() =>
+        _appointments = await Api.GetAppointmentsAsync();
+
+    private async Task LoadReferenceDataAsync()
+    {
+        _doctors = await Api.GetDoctorsAsync();
+        _patients = await Api.GetPatientsAsync();
+    }
+
+    private async Task LoadSlotsForBookingAsync()
+    {
+        _slotId = "";
+        _availableSlots = Guid.TryParse(_bookDoctorId, out var docId)
+            ? await Api.GetAvailableSlotsAsync(docId)
+            : [];
+    }
+
+    private void ToggleForm() { _showForm = !_showForm; _formError = null; }
+
+    private async Task BookAsync()
+    {
+        if (!Guid.TryParse(_patientId, out var pid)) { _formError = "Select a patient."; return; }
+        if (!Guid.TryParse(_bookDoctorId, out var did)) { _formError = "Select a doctor."; return; }
+        if (!Guid.TryParse(_slotId, out var sid)) { _formError = "Select a slot."; return; }
+
+        _saving = true; _formError = null;
+        try
+        {
+            await Api.BookAppointmentAsync(new(pid, did, sid));
+            _patientId = _bookDoctorId = _slotId = "";
+            _availableSlots = [];
+            _showForm = false;
+            await LoadAppointmentsAsync();
+        }
+        catch (Exception ex) { _formError = ex.Message; }
+        finally { _saving = false; }
+    }
+
+    private async Task CancelAsync(Guid id)
+    {
+        try { await Api.CancelAppointmentAsync(id); await LoadAppointmentsAsync(); }
+        catch (Exception ex) { _formError = ex.Message; }
+    }
+
+    private string PatientName(Guid id)
+    {
+        var p = _patients.FirstOrDefault(x => x.Id == id);
+        return p is null ? id.ToString()[..8] : $"{p.FirstName} {p.LastName}";
+    }
+
+    private string DoctorName(Guid id)
+    {
+        var d = _doctors.FirstOrDefault(x => x.Id == id);
+        return d is null ? id.ToString()[..8] : $"{d.FirstName} {d.LastName}";
+    }
+
+    private static string StatusBadge(string status) => status switch
+    {
+        "Confirmed"   => "bg-success",
+        "Cancelled"   => "bg-danger",
+        "NoShow"      => "bg-dark",
+        "Done"        => "bg-secondary",
+        "InProgress"  => "bg-info",
+        "Reminded"    => "bg-warning text-dark",
+        _             => "bg-secondary"
+    };
+}

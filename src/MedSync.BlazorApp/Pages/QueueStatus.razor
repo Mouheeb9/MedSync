@@ -1,0 +1,136 @@
+@page "/queue-status"
+@using System.Net.Http.Headers
+@using MedSync.BlazorApp.Services
+@using MedSync.Contracts.Appointments
+@using Microsoft.AspNetCore.SignalR.Client
+@inject HttpClient Http
+@inject TokenProvider TokenProvider
+@inject NavigationManager Nav
+@inject IConfiguration Config
+@implements IAsyncDisposable
+
+<h3>Live Queue Status</h3>
+
+@if (!TokenProvider.IsAuthenticated)
+{
+    <p>Redirecting to login...</p>
+}
+else if (_appointments is null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <p>
+        <span class="badge @(_connected ? "bg-success" : "bg-danger")">
+            @(_connected ? "Live" : "Reconnecting...")
+        </span>
+        <button class="btn btn-sm btn-outline-secondary ms-2" @onclick="LoadAppointmentsAsync">Refresh</button>
+    </p>
+
+    @if (_appointments.Count == 0)
+    {
+        <p class="text-muted">No appointments found.</p>
+    }
+    else
+    {
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Patient</th>
+                    <th>Doctor</th>
+                    <th>Status</th>
+                    <th>Booked At</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var a in _appointments)
+                {
+                    <tr>
+                        <td>@a.Id.ToString()[..8]</td>
+                        <td>@a.PatientId.ToString()[..8]</td>
+                        <td>@a.DoctorId.ToString()[..8]</td>
+                        <td><span class="badge bg-secondary">@a.Status</span></td>
+                        <td>@a.BookedAt.ToLocalTime().ToString("g")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}
+
+@code {
+    private List<AppointmentResponse>? _appointments;
+    private HubConnection? _hub;
+    private bool _connected;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!TokenProvider.IsAuthenticated)
+        {
+            Nav.NavigateTo("/login");
+            return;
+        }
+
+        Http.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", TokenProvider.AccessToken!);
+
+        await LoadAppointmentsAsync();
+        await ConnectHubAsync();
+    }
+
+    private async Task LoadAppointmentsAsync()
+    {
+        try
+        {
+            _appointments = await Http.GetFromJsonAsync<List<AppointmentResponse>>("/api/v1/appointments")
+                            ?? [];
+        }
+        catch
+        {
+            _appointments = [];
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task ConnectHubAsync()
+    {
+        var apiUrl = Config["ApiUrl"]!.TrimEnd('/');
+
+        _hub = new HubConnectionBuilder()
+            .WithUrl($"{apiUrl}/hubs/queue", opts =>
+            {
+                opts.AccessTokenProvider = () => Task.FromResult<string?>(TokenProvider.AccessToken);
+            })
+            .WithAutomaticReconnect()
+            .Build();
+
+        _hub.On("QueueUpdated", async () =>
+        {
+            await LoadAppointmentsAsync();
+        });
+
+        _hub.Closed += _ => { _connected = false; InvokeAsync(StateHasChanged); return Task.CompletedTask; };
+        _hub.Reconnected += _ => { _connected = true; InvokeAsync(StateHasChanged); return Task.CompletedTask; };
+
+        try
+        {
+            await _hub.StartAsync();
+            _connected = true;
+        }
+        catch
+        {
+            _connected = false;
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_hub is not null)
+            await _hub.DisposeAsync();
+    }
+}

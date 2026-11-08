@@ -1,0 +1,6 @@
+@MedSync.Api_HostAddress = http://localhost:5263
+
+GET {{MedSync.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,64 @@
+@page "/"
+@inject TokenProvider TokenProvider
+@inject NavigationManager Nav
+
+<PageTitle>MedSync</PageTitle>
+
+<div class="text-center mt-4">
+    <h1 class="display-5">MedSync</h1>
+    <p class="lead text-muted">Clinic appointment management platform</p>
+</div>
+
+@if (!TokenProvider.IsAuthenticated)
+{
+    <div class="text-center mt-4">
+        <p>Please <a href="/login">log in</a> to continue.</p>
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 g-4 mt-2">
+        <div class="col">
+            <div class="card h-100 border-primary">
+                <div class="card-body">
+                    <h5 class="card-title">Doctors</h5>
+                    <p class="card-text text-muted">Manage clinic doctors and their specializations.</p>
+                    <a href="/doctors" class="btn btn-outline-primary">View Doctors</a>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 border-success">
+                <div class="card-body">
+                    <h5 class="card-title">Patients</h5>
+                    <p class="card-text text-muted">Register and manage patients in your clinic.</p>
+                    <a href="/patients" class="btn btn-outline-success">View Patients</a>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 border-warning">
+                <div class="card-body">
+                    <h5 class="card-title">Slots</h5>
+                    <p class="card-text text-muted">Create and manage doctor availability slots.</p>
+                    <a href="/slots" class="btn btn-outline-warning">View Slots</a>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 border-info">
+                <div class="card-body">
+                    <h5 class="card-title">Appointments</h5>
+                    <p class="card-text text-muted">Book and track patient appointments.</p>
+                    <a href="/appointments" class="btn btn-outline-info">View Appointments</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a href="/queue-status" class="btn btn-dark">
+            Live Queue Status &rarr;
+        </a>
+    </div>
+}

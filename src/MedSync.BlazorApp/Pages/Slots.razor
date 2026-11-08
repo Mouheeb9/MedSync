@@ -1,0 +1,169 @@
+@page "/slots"
+@inject ApiService Api
+@inject TokenProvider TokenProvider
+@inject NavigationManager Nav
+
+<PageTitle>Slots</PageTitle>
+<h3>Available Slots</h3>
+
+@if (!TokenProvider.IsAuthenticated)
+{
+    <p>Redirecting...</p>
+}
+else
+{
+    @if (TokenProvider.IsAdmin)
+    {
+        <button class="btn btn-primary mb-3" @onclick="ToggleForm">
+            @(_showForm ? "Cancel" : "+ Add Slot")
+        </button>
+    }
+
+    @if (_showForm)
+    {
+        <div class="card mb-4 p-3">
+            <h5>New Slot</h5>
+            @if (_formError != null) { <div class="alert alert-danger">@_formError</div> }
+            <div class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small">Doctor</label>
+                    <select class="form-select" @bind="_doctorId">
+                        <option value="">— select doctor —</option>
+                        @foreach (var doc in _doctors)
+                        {
+                            <option value="@doc.Id">@doc.FirstName @doc.LastName (@doc.Specialization)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small">Start</label>
+                    <input type="datetime-local" class="form-control" @bind="_startTime" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small">End</label>
+                    <input type="datetime-local" class="form-control" @bind="_endTime" />
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-success w-100" @onclick="CreateAsync" disabled="@_saving">
+                        @(_saving ? "Saving..." : "Save")
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <label class="form-label small">Filter by doctor</label>
+            <select class="form-select" @bind="_filterDoctorId" @bind:after="LoadSlotsAsync">
+                <option value="">All doctors</option>
+                @foreach (var doc in _doctors)
+                {
+                    <option value="@doc.Id">@doc.FirstName @doc.LastName</option>
+                }
+            </select>
+        </div>
+    </div>
+
+    @if (_slots is null)
+    {
+        <p>Loading...</p>
+    }
+    else if (_slots.Count == 0)
+    {
+        <p class="text-muted">No available slots.</p>
+    }
+    else
+    {
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Doctor</th><th>Start</th><th>End</th><th>Available</th>
+                    @if (TokenProvider.IsAdmin) { <th></th> }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in _slots)
+                {
+                    <tr>
+                        <td>@DoctorName(s.DoctorId)</td>
+                        <td>@s.StartTime.ToLocalTime().ToString("g")</td>
+                        <td>@s.EndTime.ToLocalTime().ToString("g")</td>
+                        <td>
+                            <span class="badge @(s.IsAvailable ? "bg-success" : "bg-secondary")">
+                                @(s.IsAvailable ? "Yes" : "No")
+                            </span>
+                        </td>
+                        @if (TokenProvider.IsAdmin)
+                        {
+                            <td>
+                                <button class="btn btn-sm btn-outline-danger"
+                                        @onclick="() => DeleteAsync(s.Id)">Delete</button>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}
+
+@code {
+    private List<MedSync.Contracts.Slots.SlotResponse>? _slots;
+    private List<MedSync.Contracts.Doctors.DoctorResponse> _doctors = [];
+    private bool _showForm;
+    private bool _saving;
+    private string? _formError;
+
+    private string _doctorId = "";
+    private DateTime _startTime = DateTime.Now.Date.AddHours(9);
+    private DateTime _endTime = DateTime.Now.Date.AddHours(9).AddMinutes(30);
+    private string _filterDoctorId = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!TokenProvider.IsAuthenticated) { Nav.NavigateTo("/login"); return; }
+        _doctors = await Api.GetDoctorsAsync();
+        await LoadSlotsAsync();
+    }
+
+    private async Task LoadSlotsAsync()
+    {
+        Guid? filter = Guid.TryParse(_filterDoctorId, out var g) ? g : null;
+        _slots = await Api.GetAvailableSlotsAsync(filter);
+    }
+
+    private void ToggleForm() { _showForm = !_showForm; _formError = null; }
+
+    private string DoctorName(Guid id)
+    {
+        var d = _doctors.FirstOrDefault(x => x.Id == id);
+        return d is null ? id.ToString()[..8] : $"{d.FirstName} {d.LastName}";
+    }
+
+    private async Task CreateAsync()
+    {
+        if (!Guid.TryParse(_doctorId, out var docId))
+        { _formError = "Please select a doctor."; return; }
+        if (_endTime <= _startTime)
+        { _formError = "End time must be after start time."; return; }
+
+        _saving = true; _formError = null;
+        try
+        {
+            await Api.CreateSlotAsync(new(docId,
+                new DateTimeOffset(_startTime, TimeSpan.Zero),
+                new DateTimeOffset(_endTime, TimeSpan.Zero)));
+            _showForm = false;
+            await LoadSlotsAsync();
+        }
+        catch (Exception ex) { _formError = ex.Message; }
+        finally { _saving = false; }
+    }
+
+    private async Task DeleteAsync(Guid id)
+    {
+        try { await Api.DeleteSlotAsync(id); await LoadSlotsAsync(); }
+        catch (Exception ex) { _formError = ex.Message; }
+    }
+}

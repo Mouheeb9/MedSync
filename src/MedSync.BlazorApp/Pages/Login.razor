@@ -1,0 +1,71 @@
+@page "/login"
+@using MedSync.BlazorApp.Services
+@using MedSync.Contracts.Auth
+@inject HttpClient Http
+@inject TokenProvider TokenProvider
+@inject NavigationManager Nav
+
+<h3>Login</h3>
+
+@if (!string.IsNullOrEmpty(_error))
+{
+    <div class="alert alert-danger">@_error</div>
+}
+
+<EditForm Model="_model" OnValidSubmit="HandleLogin">
+    <DataAnnotationsValidator />
+    <div class="mb-3">
+        <label>Email</label>
+        <InputText class="form-control" @bind-Value="_model.Email" />
+    </div>
+    <div class="mb-3">
+        <label>Password</label>
+        <InputText class="form-control" type="password" @bind-Value="_model.Password" />
+    </div>
+    <button class="btn btn-primary" type="submit" disabled="@_loading">
+        @(_loading ? "Signing in..." : "Login")
+    </button>
+</EditForm>
+
+@code {
+    private LoginModel _model = new();
+    private string? _error;
+    private bool _loading;
+
+    private async Task HandleLogin()
+    {
+        _loading = true;
+        _error = null;
+
+        try
+        {
+            var response = await Http.PostAsJsonAsync("/api/v1/auth/login", _model);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var auth = await response.Content.ReadFromJsonAsync<AuthResponse>();
+                TokenProvider.AccessToken = auth?.AccessToken;
+                TokenProvider.Role = auth?.Role;
+                Nav.NavigateTo("/");
+            }
+            else
+            {
+                _error = "Invalid email or password.";
+            }
+        }
+        catch
+        {
+            _error = "Could not reach the server.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private class LoginModel
+    {
+        public string Email { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+    }
+}

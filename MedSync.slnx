@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MedSync.Api/MedSync.Api.csproj" />
+    <Project Path="src/MedSync.Application/MedSync.Application.csproj" />
+    <Project Path="src/MedSync.BlazorApp/MedSync.BlazorApp.csproj" />
+    <Project Path="src/MedSync.Contracts/MedSync.Contracts.csproj" />
+    <Project Path="src/MedSync.Domain/MedSync.Domain.csproj" />
+    <Project Path="src/MedSync.Infrastructure/MedSync.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MedSync.IntegrationTests/MedSync.IntegrationTests.csproj" />
+    <Project Path="tests/MedSync.UnitTests/MedSync.UnitTests.csproj" />
+  </Folder>
+</Solution>

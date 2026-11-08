@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MedSync — Interview Q&amp;A Report</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #1a1a2e;
+    background: #fff;
+  }
+
+  /* ── Cover ── */
+  .cover {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #0f3460 0%, #16213e 60%, #1a1a2e 100%);
+    color: #fff;
+    text-align: center;
+    padding: 60px 40px;
+    page-break-after: always;
+  }
+  .cover .logo { font-size: 52px; font-weight: 800; letter-spacing: 3px; color: #e94560; }
+  .cover .sub  { font-size: 18px; color: #a8b2d8; margin-top: 10px; }
+  .cover .divider { width: 80px; height: 4px; background: #e94560; margin: 30px auto; border-radius: 2px; }
+  .cover .title { font-size: 26px; font-weight: 700; margin-bottom: 12px; }
+  .cover .desc  { font-size: 15px; color: #ccd6f6; max-width: 520px; }
+  .cover .meta  { margin-top: 50px; font-size: 13px; color: #8892b0; }
+  .cover .meta span { color: #e94560; font-weight: 600; }
+
+  /* ── Content ── */
+  .page { max-width: 860px; margin: 0 auto; padding: 50px 50px 40px; }
+
+  /* Section headers */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 40px 0 20px;
+    page-break-after: avoid;
+  }
+  .section-header .num {
+    background: #e94560;
+    color: #fff;
+    border-radius: 50%;
+    width: 34px; height: 34px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 15px;
+    flex-shrink: 0;
+  }
+  .section-header h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f3460;
+    border-bottom: 2px solid #e94560;
+    padding-bottom: 4px;
+    flex: 1;
+  }
+
+  /* Q&A cards */
+  .qa-block {
+    background: #f8f9fc;
+    border-left: 4px solid #0f3460;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 18px;
+    overflow: hidden;
+    page-break-inside: avoid;
+  }
+  .qa-block.important { border-left-color: #e94560; }
+  .qa-q {
+    background: #eef1f8;
+    padding: 10px 16px;
+    font-weight: 700;
+    color: #0f3460;
+    font-size: 13px;
+  }
+  .qa-block.important .qa-q { background: #fdeef1; color: #c0132a; }
+  .qa-a {
+    padding: 12px 16px;
+    color: #2d3748;
+    font-size: 13px;
+  }
+  .qa-a ul { padding-left: 18px; margin-top: 4px; }
+  .qa-a li { margin-bottom: 4px; }
+  .qa-a code {
+    background: #e2e8f0;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-family: 'Consolas', monospace;
+    font-size: 12px;
+    color: #c53030;
+  }
+  .qa-a strong { color: #0f3460; }
+
+  /* Tech stack table */
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13px; }
+  th { background: #0f3460; color: #fff; padding: 8px 12px; text-align: left; }
+  td { padding: 7px 12px; border-bottom: 1px solid #e2e8f0; }
+  tr:nth-child(even) td { background: #f7f8fc; }
+
+  /* Tip box */
+  .tip {
+    background: #fff8e1;
+    border: 1px solid #f6c90e;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 20px 0;
+    font-size: 13px;
+    page-break-inside: avoid;
+  }
+  .tip strong { color: #b7791f; }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    color: #8892b0;
+    font-size: 11px;
+    margin-top: 60px;
+    padding-top: 16px;
+    border-top: 1px solid #e2e8f0;
+  }
+
+  /* Print */
+  @media print {
+    body { font-size: 12px; }
+    .cover { min-height: auto; padding: 80px 40px; }
+    .page { padding: 30px 40px; }
+    .qa-block { page-break-inside: avoid; }
+    .section-header { page-break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ COVER ══════════════ -->
+<div class="cover">
+  <div class="logo">MedSync</div>
+  <div class="sub">Multi-Tenant SaaS Clinic Management Platform</div>
+  <div class="divider"></div>
+  <div class="title">Technical Interview Preparation</div>
+  <div class="desc">
+    Complete Q&amp;A guide covering architecture decisions, design patterns,
+    technology choices, and common interview questions for the MedSync project.
+  </div>
+  <div class="meta">
+    Prepared for: <span>Talan Internship Interview</span> &nbsp;·&nbsp; June 2026
+  </div>
+</div>
+
+<!-- ══════════════ CONTENT ══════════════ -->
+<div class="page">
+
+  <!-- ── 1. Project Overview ── -->
+  <div class="section-header"><div class="num">1</div><h2>Project Overview</h2></div>
+
+  <div class="qa-block important">
+    <div class="qa-q">Q: Can you introduce your project in one minute?</div>
+    <div class="qa-a">
+      MedSync is a <strong>multi-tenant SaaS platform</strong> for clinic appointment management.
+      It allows multiple clinics (tenants) to independently manage their doctors, patients,
+      appointment slots, and bookings — all on a shared infrastructure with full data isolation.<br/><br/>
+      The backend is built with <strong>ASP.NET Core 10</strong> following Clean Architecture
+      and CQRS. It uses <strong>PostgreSQL</strong> for persistence, <strong>Redis</strong> for
+      caching, <strong>RabbitMQ</strong> for async event processing, <strong>Hangfire</strong>
+      for background jobs, and <strong>SignalR</strong> for real-time queue updates.
+      The frontend is a <strong>Blazor Server</strong> app consuming the REST API.
+    </div>
+  </div>
+
+  <div class="qa-block">
+    <div class="qa-q">Q: What problem does MedSync solve?</div>
+    <div class="qa-a">
+      Clinics typically use paper-based or legacy scheduling systems. MedSync digitizes
+      appointment management with:
+      <ul>
+        <li>Self-service clinic registration (each clinic is fully isolated)</li>
+        <li>Real-time queue visibility for staff — no manual refresh needed</li>
+        <li>Automated reminders (24h before), no-show detection (30min after slot), and waitlist promotion</li>
+        <li>A scalable multi-tenant architecture so one deployment serves unlimited clinics</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ── 2. Architecture ── -->
+  <div class="section-header"><div class="num">2</div><h2>Architecture &amp; Design Patterns</h2></div>
+
+  <div class="qa-block important">
+    <div class="qa-q">Q: Why did you choose Clean Architecture?</div>
+    <div class="qa-a">
+      Clean Architecture enforces a strict <strong>dependency rule</strong>: inner layers never
+      depend on outer layers. This means:
+      <ul>
+        <li><strong>Domain</strong> — pure business entities and interfaces, zero framework dependencies</li>
+        <li><strong>Application</strong> — use cases (commands/queries), depends only on Domain</li>
+        <li><strong>Infrastructure</strong> — EF Core, Redis, RabbitMQ implementations, depends on Application</li>
+        <li><strong>API</strong> — controllers, hubs, entry point, depends on Infrastructure</li>
+      </ul>
+      The benefit is <strong>testability</strong> and <strong>replaceability</strong>: I can swap
+      PostgreSQL for another database without touching the Application layer. Commands don't know
+      or care how data is persisted.
+    </div>
+  </div>
+
+  <div class="qa-block important">
+    <div class="qa-q">Q: What is CQRS and why did you apply it?</div>
+    <div class="qa-a">
+      CQRS stands for <strong>Command Query Responsibility Segregation</strong>. It separates
+      write operations (Commands) from read operations (Queries).<br/><br/>
+      <strong>Why:</strong> Commands mutate state and carry validation logic; Queries are optimized
+      reads that just project data. Mixing them in one service class creates complexity and makes
+      each operation harder to reason about.<br/><br/>
+      I used <strong>MediatR</strong> as the dispatcher: a controller sends a command or query to
+      MediatR, which routes it to the correct handler. This decouples the API layer from business
+      logic entirely — the controller never imports the handler directly.
+    </div>
+  </div>
+
+  <div class="qa-block">
+    <div class="qa-q">Q: What is the Repository pattern and Unit of Work?</div>
+    <div class="qa-a">
+      <strong>Repository</strong> abstracts data access behind an interface
+      (<code>IRepository&lt;T&gt;</code>), so the Application layer calls
+      <code>_repo.GetByIdAsync(id)</code> without knowing it's EF Core underneath.<br/><br/>
+      <strong>Unit of Work</strong> (<code>IUnitOfWork</code>) wraps
+      <code>SaveChangesAsync()</code> so multiple repository operations can be committed in a
+      single transaction. For example: booking an appointment marks a slot unavailable AND writes
+      an OutboxMessage in one atomic <code>SaveChangesAsync()</code> call.
+    </div>
+  </div>
+
+  <div class="qa-block">
+    <div class="qa-q">Q: Why use MediatR + FluentValidation together?</div>
+    <div class="qa-a">
+      MediatR supports <strong>pipeline behaviors</strong> — middleware that runs before/after
+      every handler. I registered a <code>ValidationBehavior&lt;TRequest, TResponse&gt;</code>
+      that automatically validates any command using FluentValidation before the handler runs.
+      This means validation logic is defined once, close to the command, and never duplicated
+      in controllers. Invalid requests are rejected before any database call is made.
+    </div>
+  </div>
+
+  <!-- ── 3. Multi-Tenancy ── -->
+  <div class="section-header"><div class="num">3</div><h2>Multi-Tenancy</h2></div>
+
+  <div class="qa-block important">
+    <div class="qa-q">Q: How does multi-tenancy work in MedSync?</div>
+    <div class="qa-a">
+      MedSync uses a <strong>shared database, shared schema</strong> model. Every tenant entity
+      has a <code>TenantId</code> column. Isolation is enforced at the query level via
+      <strong>EF Core global query filters</strong>:
+      <ul>
+        <li>On startup, <code>AppDbContext</code> applies <code>HasQueryFilter(e => e.TenantId == _tenantService.TenantId)</code> to every entity</li>
+        <li><code>ITenantService</code> reads the <code>tenantId</code> claim from the JWT on each request</li>
+        <li>Every EF Core query automatically gets a <code>WHERE TenantId = @current</code> appended — invisible to the developer</li>
+      </ul>
+      Background jobs bypass this filter (they set <code>TenantId = Guid.Empty</code>) so they
+      can process all tenants' data.
+    </div>
+  </div>
+
+  <div class="qa-block">
+    <div class="qa-q">Q: What was the hardest bug you fixed in the project?</div>
+    <div class="qa-a">
+      The login endpoint always returned "Invalid credentials" even with correct data. The root
+      cause was subtle: during startup, <code>MigrateAsync()</code> creates a DI scope where
+      <code>TenantId = Guid.Empty</code>. EF Core compiled the global query filter at that point
+      and <strong>cached it as a static value</strong>.<br/><br/>
+      All subsequent queries ran with <code>WHERE TenantId = '00000000-...'</code>, matching
+      nothing. The fix was converting the filter method from <code>static</code> to an
+      <strong>instance method</strong>, forcing EF Core to re-evaluate
+      <code>_tenantService.TenantId</code> per-request rather than caching it at startup.
+    </div>
+  </div>
+
+  <!-- ── 4. Event-Driven Architecture ── -->
+  <div class="section-header"><div class="num">4</div><h2>Event-Driven Architecture</h2></div>
+
+  <div class="qa-block important">
+    <div class="qa-q">Q: What is the Outbox Pattern and why did you use it?</div>
+    <div class="qa-a">
+      The <strong>Outbox Pattern</strong> solves the dual-write problem: you must write to the
+      database AND publish to RabbitMQ atomically, but they are two separate systems.<br/><br/>
+      <strong>Without outbox:</strong> save appointment → crash → event never published → data
+      inconsistency.<br/><br/>
+      <strong>With outbox:</strong> save appointment + OutboxMessage in the <em>same EF Core
+      transaction</em>. A separate Hangfire job (<code>OutboxProcessorJob</code>) reads pending
+      messages every 30 seconds and publishes them to RabbitMQ. If the job crashes, it retries
+      (max 5 times). The event is <em>guaranteed</em> to eventually be delivered.
+    </div>
+  </div>
+
+  <div class="qa-block">
+    <div class="qa-q">Q: What events flow through RabbitMQ and what happens when they're consumed?</div>
+    <div class="qa-a">
+      Two events on exchange <code>medsync.events</code> (direct):
+      <ul>
+        <li><strong>appointment.booked</strong> → <code>NotificationConsumer</code> sends a
+        confirmation email, schedules a reminder job 24h before the slot, and schedules a
+        no-show detection job 30min after the slot start.</li>
+        <li><strong>slot.released</strong> → <code>WaitlistConsumer</code> checks if anyone is
+        waiting for that doctor, books the next patient automatically, and publishes a new
+        <code>appointment.booked</code> event — closing the loop.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ── 5. Background Jobs ── -->
+  <div class="section-header"><div class="num">5</div><h2>Background Jobs — Hangfire</h2></div>
+
+  <div class="qa-block">
+    <div class="qa-q">Q: What background jobs did you implement and how are they triggered?</div>
+    <div class="qa-a">
+      <ul>
+        <li><strong>OutboxProcessorJob</strong> — recurring every 30 seconds via cron
+        (<code>*/30 * * * * *</code>). Reads pending outbox messages, publishes to RabbitMQ.</li>
+        <li><strong>SlotReleaseJob</strong> — recurring every 5 minutes. Finds slots where
+        <code>HeldUntil &lt; now</code> and marks them available again, then invalidates
+        Redis cache per affected tenant.</li>
+        <li><strong>ReminderJob</strong> — <em>scheduled</em> (fire once) at
+        <code>SlotStartTime - 24h</code>. Sends email + SMS reminder to the patient.</li>
+        <li><strong>NoShowDetectionJob</strong> — <em>scheduled</em> (fire once) at
+        <code>SlotStartTime + 30min</code>. If appointment is still active → mark as
+        <code>NoShow</code> and push a SignalR notification.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ── 6. Real-Time / SignalR ── -->
+  <div class="section-header"><div class="num">6</div><h2>Real-Time — SignalR</h2></div>
+
+  <div class="qa-block important">
+    <div class="qa-q">Q: How does the real-time queue work?</div>
+    <div class="qa-a">
+      When a user connects to <code>QueueStatusHub</code>, it reads the <code>tenantId</code>
+      claim from their JWT and adds their connection to a SignalR group
+      (<code>tenant-{id}</code>).<br/><br/>
+      When any appointment is booked, cancelled, or marked as no-show, the handler calls
+      <code>IQueueNotifier.NotifyQueueUpdatedAsync(tenantId)</code>, which broadcasts a
+      <code>QueueUpdated</code> message to that tenant's group.<br/><br/>
+      The Blazor page receives the event and re-fetches the appointments list — giving the
+      effect of a live, auto-updating queue with <strong>no polling</strong>.
+    </div>
+  </div>
+
+  <div class="qa-block">
+    <div class="qa-q">Q: How does SignalR authentication work since JWT is normally in a header?</div>
+    <div class="qa-a">
+      WebSocket connections cannot send custom headers from the browser. SignalR's JavaScript
+      client sends the token as a query string parameter: <code>?access_token=eyJ...</code>.<br/><br/>
+      On the server, I configured a JWT <code>OnMessageReceived</code> event that reads the
+      <code>access_token</code> query param for requests to <code>/hubs/*</code> paths and sets
+      it as the token to validate — exactly like a normal Authorization header.
+    </div>
+  </div>
+
+  <!-- ── 7. Caching ── -->
+  <div class="section-header"><div class="num">7</div><h2>Caching — Redis</h2></div>
+
+  <div class="qa-block">
+    <div class="qa-q">Q: What did you cache and why Redis?</div>
+    <div class="qa-a">
+      I cached <strong>available slots per tenant</strong> (key: <code>slots:available:{tenantId}</code>,
+      TTL: 2 minutes). Slot availability is read frequently (every booking attempt) but changes
+      infrequently. Caching avoids a DB round-trip on every check.<br/><br/>
+      <strong>Why Redis:</strong> it's an in-memory store with sub-millisecond reads, supports
+      TTL natively, and is the industry standard for distributed caching. An in-process memory
+      cache would not work across multiple API instances.
+    </div>
+  </div>
+
+  <div class="qa-block">
+    <div class="qa-q">Q: How do you prevent stale cache data?</div>
+    <div class="qa-a">
+      The cache is <strong>invalidated on write</strong>: any operation that changes slot state
+      (book, cancel, slot-release job) calls <code>ICacheService.RemoveAsync(key)</code>
+      immediately after saving to the database. The next read will miss the cache and re-populate
+      it from the database. The 2-minute TTL is a safety net for any missed invalidation.
+    </div>
+  </div>
+
+  <!-- ── 8. Security ── -->
+  <div class="section-header"><div class="num">8</div><h2>Security — JWT &amp; Auth</h2></div>
+
+  <div class="qa-block important">
+    <div class="qa-q">Q: How does authentication and authorization work?</div>
+    <div class="qa-a">
+      <ul>
+        <li><strong>JWT Bearer tokens</strong> — issued on login, signed with HMAC-SHA256,
+        contain <code>userId</code>, <code>tenantId</code>, and <code>role</code> claims.
+        Expiry: 60 minutes.</li>
+        <li><strong>Refresh tokens</strong> — stored in the database (hashed), valid for
+        7 days. When the access token expires, the client calls
+        <code>POST /api/v1/auth/refresh-token</code> to get a new pair without re-entering
+        credentials.</li>
+        <li><strong>Role-based authorization</strong> — sensitive endpoints
+        (create/delete doctors, patients, slots) require <code>[Authorize(Roles = "Admin")]</code>.
+        Regular authenticated users can read and book appointments.</li>
+        <li><strong>Passwords</strong> — hashed with bcrypt (cost factor 12) via
+        <code>BCrypt.Net</code>. Never stored in plain text.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ── 9. Database ── -->
+  <div class="section-header"><div class="num">9</div><h2>Database — PostgreSQL &amp; EF Core</h2></div>
+
+  <div class="qa-block">
+    <div class="qa-q">Q: What is soft delete and why use it in a clinic context?</div>
+    <div class="qa-a">
+      Soft delete sets a <code>DeletedAt</code> timestamp instead of physically removing the row.
+      A global EF Core query filter excludes rows where <code>DeletedAt IS NOT NULL</code>.<br/><br/>
+      In a clinic context, deleting appointment or patient records is legally risky — medical
+      data must be retained for audit and compliance. Soft delete keeps history while making the
+      data invisible to normal queries.
+    </div>
+  </div>
+
+  <div class="qa-block">
+    <div class="qa-q">Q: Why Code-First migrations instead of a script?</div>
+    <div class="qa-a">
+      Code-First keeps the database schema <strong>in sync with C# models</strong> and tracked
+      in git. When a developer pulls the latest code and runs <code>dotnet ef database update</code>,
+      their local DB is automatically up to date. Scripts require manual coordination and are
+      error-prone in team environments. EF Core migrations also handle rollbacks.
+    </div>
+  </div>
+
+  <!-- ── 10. Tech Stack ── -->
+  <div class="section-header"><div class="num">10</div><h2>Technology Choices</h2></div>
+
+  <table>
+    <tr><th>Technology</th><th>Role</th><th>Why this choice</th></tr>
+    <tr><td>ASP.NET Core 10</td><td>REST API</td><td>Performance, mature ecosystem, native DI, strong typing</td></tr>
+    <tr><td>Blazor Server</td><td>Frontend</td><td>C# end-to-end, no JS framework needed, real-time circuit</td></tr>
+    <tr><td>PostgreSQL 16</td><td>Primary DB</td><td>ACID, JSONB support, open-source, excellent with EF Core</td></tr>
+    <tr><td>EF Core</td><td>ORM</td><td>Code-First migrations, global filters, LINQ queries</td></tr>
+    <tr><td>Redis</td><td>Cache</td><td>Sub-ms reads, TTL support, distributed (multi-instance safe)</td></tr>
+    <tr><td>RabbitMQ</td><td>Message broker</td><td>Reliable delivery, direct exchange routing, simpler than Kafka at this scale</td></tr>
+    <tr><td>Hangfire</td><td>Background jobs</td><td>Persistent job queue, dashboard, PostgreSQL storage, scheduled jobs</td></tr>
+    <tr><td>SignalR</td><td>Real-time</td><td>Built into ASP.NET, WebSocket with fallback, group broadcasting</td></tr>
+    <tr><td>MediatR</td><td>CQRS dispatcher</td><td>Decouples controllers from handlers, pipeline behavior support</td></tr>
+    <tr><td>Serilog</td><td>Logging</td><td>Structured logs, multiple sinks (console, PostgreSQL)</td></tr>
+  </table>
+
+  <!-- ── 11. Challenges ── -->
+  <div class="section-header"><div class="num">11</div><h2>Challenges &amp; What You Learned</h2></div>
+
+  <div class="qa-block important">
+    <div class="qa-q">Q: What was the most challenging part of building MedSync?</div>
+    <div class="qa-a">
+      Three main challenges:
+      <ul>
+        <li><strong>EF Core global query filters with multi-tenancy</strong> — the filter must
+        be an instance method on the DbContext to be re-evaluated per request. Making it static
+        causes it to be captured once at startup with a null/empty tenant, breaking all queries.</li>
+        <li><strong>Dual-write consistency</strong> — ensuring that a booked appointment always
+        publishes an event, even if the process crashes mid-operation. The Outbox Pattern solved
+        this by making the event write part of the same DB transaction.</li>
+        <li><strong>SignalR authentication</strong> — JWT in a WebSocket connection cannot use
+        the Authorization header. Had to implement the <code>OnMessageReceived</code> event to
+        extract the token from the query string for hub connections.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="qa-block">
+    <div class="qa-q">Q: What would you improve if you had more time?</div>
+    <div class="qa-a">
+      <ul>
+        <li><strong>Token persistence in Blazor</strong> — currently the JWT is held in-memory
+        (lost on page refresh). Adding localStorage via JSInterop would improve UX.</li>
+        <li><strong>Integration tests</strong> — use Testcontainers to spin up a real PostgreSQL
+        and Redis instance in CI and test full command handlers end-to-end.</li>
+        <li><strong>Rate limiting</strong> — protect the login endpoint from brute-force attacks
+        using ASP.NET Core's built-in rate limiter.</li>
+        <li><strong>HTTPS + CORS</strong> — production-ready security configuration.</li>
+        <li><strong>Docker Compose</strong> — containerize all services for one-command startup.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ── 12. General Internship Questions ── -->
+  <div class="section-header"><div class="num">12</div><h2>General / Behavioral Questions</h2></div>
+
+  <div class="qa-block">
+    <div class="qa-q">Q: Why are you applying to Talan?</div>
+    <div class="qa-a">
+      Talan is a recognized tech consultancy known for delivering complex digital transformation
+      projects. I want to work on real-world enterprise systems — not toy projects — and gain
+      exposure to diverse industries and architectures. Building MedSync showed me I can handle
+      a full-stack distributed system; I want to apply and expand those skills in a professional
+      team environment.
+    </div>
+  </div>
+
+  <div class="qa-block">
+    <div class="qa-q">Q: How do you handle a problem you've never faced before?</div>
+    <div class="qa-a">
+      I break it down: first understand what the expected behavior is, then isolate the failure
+      point. For example, the EF Core tenant filter bug — I didn't know the root cause at first.
+      I traced it step by step: login works → token is valid → query runs → no results. I read
+      the EF Core documentation on query filter evaluation and found the static vs instance
+      method distinction. I fix by understanding, not by guessing.
+    </div>
+  </div>
+
+  <div class="qa-block">
+    <div class="qa-q">Q: How do you ensure code quality in a project?</div>
+    <div class="qa-a">
+      <ul>
+        <li><strong>Separation of concerns</strong> — each class has one reason to change</li>
+        <li><strong>Interfaces over concrete types</strong> — swap implementations without
+        touching callers</li>
+        <li><strong>Validation at boundaries</strong> — FluentValidation pipeline ensures bad
+        data never reaches handlers</li>
+        <li><strong>No magic strings</strong> — cache keys, routing keys, and role names are
+        constants or static methods, never repeated inline</li>
+        <li><strong>Meaningful naming</strong> — code reads like the domain it represents</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="qa-block">
+    <div class="qa-q">Q: What design pattern are you most proud of implementing?</div>
+    <div class="qa-a">
+      The <strong>Outbox Pattern</strong>. It's a real production-grade pattern that solves a
+      genuine distributed systems problem (dual-write consistency) elegantly. It required
+      understanding database transactions, message brokers, and idempotency — and tying them
+      together in a way that the application layer never has to think about. Every time a doctor
+      is booked, the event delivery is guaranteed — not hoped for.
+    </div>
+  </div>
+
+  <!-- ── Tip ── -->
+  <div class="tip">
+    <strong>Interview Tip:</strong> When explaining the architecture, draw a simple diagram
+    on paper: Domain → Application → Infrastructure → API. Then trace a single request
+    (e.g., "book appointment") through each layer. Interviewers love seeing you can narrate
+    a flow end-to-end: HTTP request → Controller → MediatR → CommandHandler → Repository →
+    SaveChanges + OutboxMessage → Hangfire picks it up → RabbitMQ → Consumer → SignalR push.
+    That single flow covers CQRS, Repository, UoW, Outbox, Event-Driven, and Real-Time all at once.
+  </div>
+
+  <div class="footer">
+    MedSync — Technical Interview Q&amp;A &nbsp;·&nbsp; Talan Internship &nbsp;·&nbsp; June 2026
+  </div>
+
+</div>
+</body>
+</html>
