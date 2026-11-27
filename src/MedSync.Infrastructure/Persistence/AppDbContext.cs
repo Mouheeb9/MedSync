@@ -25,6 +25,7 @@ public class AppDbContext : DbContext
     public DbSet<WaitlistEntry> WaitlistEntries => Set<WaitlistEntry>();
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<ProcessedMessage> ProcessedMessages => Set<ProcessedMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -135,6 +136,14 @@ public class AppDbContext : DbContext
             .HasIndex(a => a.SlotId)
             .IsUnique()
             .HasFilter("\"DeletedAt\" IS NULL");
+
+        // Inbox for idempotent consumers: one row per (message, consumer).
+        modelBuilder.Entity<ProcessedMessage>(b =>
+        {
+            b.HasKey(p => new { p.MessageId, p.Consumer });
+            b.Property(p => p.MessageId).HasMaxLength(100);
+            b.Property(p => p.Consumer).HasMaxLength(100);
+        });
 
         // Optimistic concurrency on slots via Postgres' system column xmin.
         modelBuilder.Entity<Slot>()

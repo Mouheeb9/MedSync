@@ -27,8 +27,11 @@ public class OutboxProcessorJob
 
     public async Task RunAsync()
     {
+        // Failed rows must be picked up again, otherwise one broker hiccup leaves an event
+        // stuck forever and the retry limit below never comes into play.
         var pending = await _outboxRepo.FindAsync(
-            m => m.Status == OutboxMessageStatus.Pending && m.RetryCount < 5);
+            m => (m.Status == OutboxMessageStatus.Pending || m.Status == OutboxMessageStatus.Failed)
+              && m.RetryCount < 5);
 
         if (!pending.Any()) return;
 
@@ -37,7 +40,7 @@ public class OutboxProcessorJob
             try
             {
                 var routingKey = ToRoutingKey(message.EventType);
-                await _publisher.PublishAsync(routingKey, message.Payload);
+                await _publisher.PublishAsync(routingKey, message.Id.ToString(), message.Payload);
 
                 message.Status = OutboxMessageStatus.Published;
                 message.ProcessedAt = DateTimeOffset.UtcNow;

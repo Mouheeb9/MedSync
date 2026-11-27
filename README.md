@@ -135,4 +135,5 @@ All routes are prefixed with `/api/v1`.
 - [x] **Phase 3: Event pipeline**: outbox, RabbitMQ publisher and consumers
 - [x] **Phase 4: Background jobs**: reminders, slot release, no-show detection, Hangfire dashboard
 - [x] **Phase 5: Real-time**: SignalR queue hub, live Blazor queue page
-- [ ] **Phase 6: Polish**: dead-letter queues, idempotent consumers, real unit/integration tests, seed data, Postman collection, GitHub Actions CI
+- [x] **Phase 6a: Reliability**: dead-letter queues, idempotent consumers (inbox table), publisher confirms + persistent messages, outbox retry of failed rows, concurrency-safe slot booking, integration tests (Testcontainers)
+- [ ] **Phase 6b: Polish**: seed data, Postman collection, GitHub Actions CI

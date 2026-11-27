@@ -14,10 +14,18 @@ public class RabbitMqPublisher : IRabbitMqPublisher
         _factory = factory;
     }
 
-    public async Task PublishAsync(string routingKey, string jsonPayload, CancellationToken ct = default)
+    public async Task PublishAsync(string routingKey, string messageId, string jsonPayload, CancellationToken ct = default)
     {
         await using var connection = await _factory.CreateConnectionAsync(ct);
-        await using var channel = await connection.CreateChannelAsync(cancellationToken: ct);
+
+        // Publisher confirms: BasicPublishAsync only completes once the broker has accepted
+        // the message, and throws if it refuses it. Without this the outbox could mark an
+        // event Published that the broker never stored.
+        await using var channel = await connection.CreateChannelAsync(
+            new CreateChannelOptions(
+                publisherConfirmationsEnabled: true,
+                publisherConfirmationTrackingEnabled: true),
+            ct);
 
         await channel.ExchangeDeclareAsync(
             exchange: Exchange,
@@ -26,7 +34,14 @@ public class RabbitMqPublisher : IRabbitMqPublisher
             autoDelete: false,
             cancellationToken: ct);
 
+        var props = new BasicProperties
+        {
+            MessageId = messageId,                       // lets consumers deduplicate
+            Persistent = true,                           // survive a broker restart (durable queue alone is not enough)
+            ContentType = "application/json"
+        };
+
         var body = Encoding.UTF8.GetBytes(jsonPayload);
-        await channel.BasicPublishAsync(Exchange, routingKey, body, ct);
+        await channel.BasicPublishAsync(Exchange, routingKey, mandatory: false, basicProperties: props, body: body, cancellationToken: ct);
     }
 }

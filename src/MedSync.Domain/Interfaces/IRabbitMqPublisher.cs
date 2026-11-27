@@ -2,5 +2,6 @@ namespace MedSync.Domain.Interfaces;
 
 public interface IRabbitMqPublisher
 {
-    Task PublishAsync(string routingKey, string jsonPayload, CancellationToken ct = default);
+    /// <param name="messageId">Stable id for the event (the outbox row id), used by consumers to detect duplicates.</param>
+    Task PublishAsync(string routingKey, string messageId, string jsonPayload, CancellationToken ct = default);
 }
