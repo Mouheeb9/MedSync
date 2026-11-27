@@ -30,7 +30,7 @@ public class NotificationConsumer : RabbitMqConsumerBase<AppointmentBookedEvent>
         await notificationService.SendAsync(
             to: $"patient-{message.PatientId}@medsync.local",
             subject: "Appointment Confirmed",
-            body: $"Your appointment (ID: {message.AppointmentId}) has been confirmed for {message.BookedAt:f}.",
+            body: $"Your appointment (ID: {message.AppointmentId}) has been confirmed for {message.SlotStartTime:f}.",
             ct: ct);
 
         var reminderAt = message.SlotStartTime.AddHours(-24);

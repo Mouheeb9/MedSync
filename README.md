@@ -57,7 +57,7 @@ POST /api/v1/appointments
 | Messaging | RabbitMQ 3 |
 | Background jobs | Hangfire + Hangfire.PostgreSql |
 | Real-time | SignalR |
-| CQRS / validation | MediatR, FluentValidation, AutoMapper |
+| CQRS / validation | MediatR, FluentValidation |
 | Auth | JWT Bearer, BCrypt |
 | Logging | Serilog |
 | Testing | xUnit, Moq, FluentAssertions, Testcontainers |
