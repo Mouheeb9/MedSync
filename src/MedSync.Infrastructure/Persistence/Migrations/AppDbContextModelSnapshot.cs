@@ -65,7 +65,8 @@ namespace MedSync.Infrastructure.Persistence.Migrations
                     b.HasIndex("PatientId");
 
                     b.HasIndex("SlotId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("\"DeletedAt\" IS NULL");
 
                     b.ToTable("Appointments");
                 });
@@ -333,6 +334,12 @@ namespace MedSync.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
                     b.HasKey("Id");
 
                     b.HasIndex("DoctorId");
@@ -447,8 +454,8 @@ namespace MedSync.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.HasOne("MedSync.Domain.Entities.Slot", "Slot")
-                        .WithOne("Appointment")
-                        .HasForeignKey("MedSync.Domain.Entities.Appointment", "SlotId")
+                        .WithMany("Appointments")
+                        .HasForeignKey("SlotId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -575,7 +582,7 @@ namespace MedSync.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("MedSync.Domain.Entities.Slot", b =>
                 {
-                    b.Navigation("Appointment");
+                    b.Navigation("Appointments");
                 });
 
             modelBuilder.Entity("MedSync.Domain.Entities.User", b =>

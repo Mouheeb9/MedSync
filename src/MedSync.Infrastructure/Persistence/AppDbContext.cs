@@ -126,8 +126,20 @@ public class AppDbContext : DbContext
 
         modelBuilder.Entity<Appointment>()
             .HasOne(a => a.Slot)
-            .WithOne(s => s.Appointment)
-            .HasForeignKey<Appointment>(a => a.SlotId);
+            .WithMany(s => s.Appointments)
+            .HasForeignKey(a => a.SlotId);
+
+        // One ACTIVE appointment per slot. Cancelled appointments are soft-deleted and must
+        // not block the slot from being booked again (rebooking, waitlist promotion).
+        modelBuilder.Entity<Appointment>()
+            .HasIndex(a => a.SlotId)
+            .IsUnique()
+            .HasFilter("\"DeletedAt\" IS NULL");
+
+        // Optimistic concurrency on slots via Postgres' system column xmin.
+        modelBuilder.Entity<Slot>()
+            .Property(s => s.Version)
+            .IsRowVersion();
 
         modelBuilder.Entity<WaitlistEntry>()
             .HasOne(w => w.Patient)
